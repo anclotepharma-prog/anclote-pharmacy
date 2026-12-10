@@ -84,7 +84,7 @@ const faqSchema = {
       name: 'Do I need a requisition or special paperwork?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'No. Serum tears are not FDA regulated, so no requisition is required for concentrations up to 30% — just call us to get started.',
+        text: 'No prescription is required for concentrations up to 20% — just call us to get started. For concentrations above 20%, we will talk it through with you and confirm with your doctor first.',
       },
     },
     {
@@ -123,7 +123,7 @@ const faqSchema = {
 }
 
 const howItWorks = [
-  'No prescription needed for up to 30% serum tears — just call us to get started',
+  'No prescription needed for up to 20% serum tears — just call us to get started',
   'You come in for a simple blood draw — drink plenty of water beforehand',
   'Your blood is processed into sterile eye drops at the prescribed concentration',
   'Pick up your drops in a cooler with an ice pack, with clear storage instructions',
@@ -173,7 +173,7 @@ const faqs = [
   {
     question: 'Do I need a requisition or special paperwork?',
     answer:
-      'No. Serum tears are not FDA regulated, so no requisition is required for concentrations up to 30% — just call us to get started.',
+      'No prescription is required for concentrations up to 20% — just call us to get started. For concentrations above 20%, we will talk it through with you and confirm with your doctor first.',
   },
   {
     question: 'What if my serum tears stop working?',
@@ -278,8 +278,8 @@ export default function SerumTearsPage() {
                 ))}
               </div>
               <p className="mt-6 body-copy">
-                No requisition or special paperwork is needed — serum tears are not FDA regulated,
-                so no prescription is required for concentrations up to 30%.
+                No prescription is required for concentrations up to 20%. For concentrations
+                above 20%, we will talk it through with you and confirm with your doctor first.
               </p>
             </div>
 
