@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Award, CheckCircle, Heart, Target } from 'lucide-react'
+import { Award, CheckCircle, Eye, Target } from 'lucide-react'
 
 export const metadata: Metadata = {
   title: 'About Anclote Pharmacy | Family Owned in Tarpon Springs',
@@ -116,7 +116,7 @@ export default function AboutPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-6xl">
             <div className="mb-12 text-center">
-              <h2 className="section-title">Our Mission and Values</h2>
+              <h2 className="section-title">Our Mission and Vision</h2>
             </div>
             <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
               <div className="card text-center">
@@ -125,18 +125,19 @@ export default function AboutPage() {
                 </div>
                 <h3 className="compact-title">Our Mission</h3>
                 <p className="body-copy">
-                  To provide exceptional pharmacy care that makes treatment simpler, safer, and more
-                  personal for families across Tarpon Springs.
+                  We help our community live healthier lives through personalized pharmacy
+                  services, innovative clinical solutions, and exceptional patient-centered care.
                 </p>
               </div>
               <div className="card text-center">
                 <div className="feature-icon mx-auto">
-                  <Heart className="h-8 w-8 text-primary-600" />
+                  <Eye className="h-8 w-8 text-primary-600" />
                 </div>
-                <h3 className="compact-title">Our Values</h3>
+                <h3 className="compact-title">Our Vision</h3>
                 <p className="body-copy">
-                  Compassion, reliability, clear communication, and real accountability to the
-                  community we serve every day.
+                  To become Tarpon Springs&rsquo; most trusted and innovative community pharmacy,
+                  building a lasting legacy of better health for our patients, our team, and our
+                  community.
                 </p>
               </div>
               <div className="card text-center">
