@@ -2,40 +2,13 @@
 
 import { Star, MapPin, PenLine } from 'lucide-react'
 
-const GOOGLE_MAPS_URL =
-  'https://www.google.com/maps/place/ANCLOTE+PHARMACY/@28.1719632,-82.7525798,17z/data=!3m1!4b1!4m6!3m5!1s0x88c28d96a4e79589:0x7b388278d8c0c0d7!8m2!3d28.1719632!4d-82.7525798!16s%2Fg%2F11b7grqh8_?entry=ttu'
-
-const GOOGLE_REVIEW_URL = 'https://g.page/r/CdfAwNh4gjh7EAE/review'
-
-const RATING = 4.8
-const REVIEW_COUNT = 167
-
-const featuredReviews = [
-  {
-    name: 'Timothy',
-    text: 'One of the best pharmacists — caring, patient, and understanding. He and his team treat patients like family.',
-  },
-  {
-    name: 'Tiger Bill',
-    text: 'Highly recommend Anclote Rx. Chetan and the team are prompt and courteous, and the free delivery service is great.',
-  },
-  {
-    name: 'Robert Bergeron',
-    text: 'The phone was answered immediately, even outside working hours. They worked around my complicated schedule. 10/10 would recommend.',
-  },
-  {
-    name: 'Joseph Inserra',
-    text: "I've been with them for 20 years. Moved an hour away and still use them — they've always treated me like family.",
-  },
-  {
-    name: 'Justin Amos',
-    text: 'Wonderful customer service, very polite and professional.',
-  },
-  {
-    name: 'Miguel Arencibia',
-    text: 'Excellent services!!!!',
-  },
-]
+import {
+  GOOGLE_MAPS_URL,
+  GOOGLE_REVIEW_URL,
+  RATING,
+  REVIEW_COUNT,
+  featuredReviews,
+} from '@/components/reviews-data'
 
 const ratingSchema = {
   '@context': 'https://schema.org',
@@ -46,7 +19,7 @@ const ratingSchema = {
     ratingValue: RATING.toFixed(1),
     reviewCount: REVIEW_COUNT,
   },
-  review: featuredReviews.map((r) => ({
+  review: featuredReviews.slice(0, 6).map((r) => ({
     '@type': 'Review',
     author: { '@type': 'Person', name: r.name },
     reviewRating: { '@type': 'Rating', ratingValue: '5' },

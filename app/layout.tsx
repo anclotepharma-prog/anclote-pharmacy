@@ -6,6 +6,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import FlyerPopup from '@/components/FlyerPopup'
+import FloatingReviews from '@/components/FloatingReviews'
 
 const bodyFont = Source_Sans_3({
   subsets: ['latin'],
@@ -81,6 +82,7 @@ export default function RootLayout({
         </main>
         <Footer />
         <FlyerPopup />
+        <FloatingReviews />
       </body>
     </html>
   )
