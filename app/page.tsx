@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import Activ8ShopButton from '@/components/Activ8ShopButton'
 import {
   ArrowRight,
   BadgeCheck,
@@ -383,6 +384,56 @@ export default function Home() {
                 </p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-20 md:py-24">
+        <div className="container mx-auto grid items-center gap-10 px-4 lg:grid-cols-[0.9fr_1fr]">
+          <div className="mx-auto w-full max-w-md">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://cdn.shopify.com/s/files/1/1001/8537/4996/files/activ8-1-bottle.webp?v=1794154973"
+              alt="ACTIV-8 essential amino acid supplement by NutriRx Labs"
+              className="w-full rounded-2xl border border-slate-200 bg-[#f1f7f4] object-cover shadow-[0_22px_55px_-38px_rgba(15,35,55,0.45)]"
+              loading="lazy"
+            />
+          </div>
+          <div>
+            <div className="mb-4 text-sm font-bold uppercase tracking-[0.16em] text-primary-700">
+              From Chetan Shah's NutriRx Labs
+            </div>
+            <h2 className="section-title">Protect your muscle. Build your strength.</h2>
+            <p className="section-subtitle mx-0">
+              ACTIV-8 is a pharmacist-formulated essential amino acid formula with creatine and
+              nitric oxide support, made to help you maintain and build lean muscle with
+              resistance training — including while you are losing weight. No caffeine, no
+              calories, no added sugars. Just drop, fizz, and go.
+            </p>
+            <ul className="mt-6 space-y-3">
+              {[
+                'Essential amino acids plus creatine',
+                'Supports muscle maintenance during weight loss',
+                'No caffeine, no calories, no added sugars',
+                '30-day money-back guarantee',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3 font-semibold text-[#14243b]">
+                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-primary-700" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Activ8ShopButton />
+              <p className="font-bold text-[#14243b]">$49 for one bottle · $44.10 per bottle on 2- and 3-packs</p>
+            </div>
+            <p className="mt-6 text-sm leading-6 text-slate-500">
+              ACTIV-8 is a dietary supplement sold by NutriRx Labs. If you take prescription
+              medication — especially blood pressure medication or nitrates — talk to your doctor
+              or our pharmacist before use. Questions? Call us at (727) 944-5800. These statements
+              have not been evaluated by the Food and Drug Administration. This product is not
+              intended to diagnose, treat, cure, or prevent any disease.
+            </p>
           </div>
         </div>
       </section>
