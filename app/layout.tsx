@@ -66,6 +66,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <meta name="business-profile-verification" content="_AGjet8_yKgDSkbQKqho83zmN6fOy5TARuYWZHqYuXM" />
         <Script src="https://secure.helcim.com/js/helcim.js" strategy="afterInteractive" />
         <Script src="https://arcpoint-labs-of-north-tampa.myhelcim.com/js/version2.js" strategy="afterInteractive" />
         <Script src="https://secure.helcim.app/helcim-pay/services/start.js" strategy="afterInteractive" />
