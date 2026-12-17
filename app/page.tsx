@@ -401,7 +401,7 @@ export default function Home() {
           </div>
           <div>
             <div className="mb-4 text-sm font-bold uppercase tracking-[0.16em] text-primary-700">
-              From Chetan Shah's NutriRx Labs
+              From Chetan Shah&rsquo;s NutriRx Labs
             </div>
             <h2 className="section-title">Protect your muscle. Build your strength.</h2>
             <p className="section-subtitle mx-0">
