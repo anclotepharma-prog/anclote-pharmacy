@@ -463,6 +463,16 @@ export default function Home() {
           <div className="rounded-2xl bg-[#f1f7f4] p-7">
             <div className="flex items-start gap-4"><MapPin className="mt-1 h-6 w-6 shrink-0 text-primary-700" /><div><p className="font-bold text-[#14243b]">1933 N Pinellas Ave</p><p className="text-slate-600">Tarpon Springs, FL 34689</p></div></div>
             <div className="mt-5 flex items-start gap-4"><Clock3 className="mt-1 h-6 w-6 shrink-0 text-primary-700" /><div><p className="font-bold text-[#14243b]">Monday-Friday</p><p className="text-slate-600">9:00am-5:00pm</p></div></div>
+            <div className="mt-5 rounded-xl border border-primary-700/20 bg-white p-4">
+              <p className="font-bold text-[#14243b]">Holiday Hours</p>
+              <ul className="mt-2 space-y-1 text-slate-600">
+                <li>Christmas Eve, Thu Dec 24: 9:00am-6:00pm</li>
+                <li>Christmas Day, Fri Dec 25: Closed</li>
+                <li>New Year&rsquo;s Eve, Thu Dec 31: 9:00am-6:00pm</li>
+                <li>New Year&rsquo;s Day, Fri Jan 1: Closed</li>
+              </ul>
+              <p className="mt-2 text-sm text-slate-500">ARCpoint Labs next door follows the same holiday hours.</p>
+            </div>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row"><a href="https://maps.google.com/?q=1933+N+Pinellas+Ave+Tarpon+Springs+FL+34689" target="_blank" rel="noreferrer" className="btn-primary flex-1">Get Directions</a><a href="tel:727-944-5800" className="btn-secondary flex-1">Call the Pharmacy</a></div>
           </div>
         </div>
