@@ -8,7 +8,7 @@ export const GOOGLE_MAPS_URL =
 export const GOOGLE_REVIEW_URL = 'https://g.page/r/CdfAwNh4gjh7EAE/review'
 
 export const RATING = 4.8
-export const REVIEW_COUNT = 168
+export const REVIEW_COUNT = 176
 
 export const featuredReviews = [
   {
