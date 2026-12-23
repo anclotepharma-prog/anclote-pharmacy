@@ -286,8 +286,14 @@ const emptyBookingDetails: BookingDetails = {
   notes: '',
 }
 
+// Tampa (Helcim) prices.
 const PRICE_WITH_PHOTO = 120
 const PRICE_WITHOUT_PHOTO = 95
+// Tarpon Springs online (Stripe) prices, set to cover card processing fees.
+// The amount actually charged comes from the Stripe price IDs in env vars;
+// keep these display values in sync with those prices.
+const TARPON_ONLINE_PRICE_WITH_PHOTO = 124
+const TARPON_ONLINE_PRICE_WITHOUT_PHOTO = 98
 
 const buildMailto = (
   selectedService: LiveScanService,
@@ -372,9 +378,16 @@ export default function SuncoastLiveScanPortal() {
   const [paymentTransactionId, setPaymentTransactionId] = useState('')
   // Set when the customer returns from Stripe Checkout (?payment=success|cancelled).
   const [stripeReturn, setStripeReturn] = useState<'success' | 'cancelled' | null>(null)
-const priceAmount = selectedOri?.title.includes('(with Photo)') ? PRICE_WITH_PHOTO : PRICE_WITHOUT_PHOTO
   // Stripe is Tarpon Springs only; Tampa keeps paying through Helcim.
   const isTarponSprings = bookingDetails.location === 'Tarpon Springs'
+  const withPhoto = selectedOri?.title.includes('(with Photo)')
+  const priceAmount = isTarponSprings
+    ? withPhoto
+      ? TARPON_ONLINE_PRICE_WITH_PHOTO
+      : TARPON_ONLINE_PRICE_WITHOUT_PHOTO
+    : withPhoto
+      ? PRICE_WITH_PHOTO
+      : PRICE_WITHOUT_PHOTO
   const stripeProduct = selectedOri?.title.includes('(with Photo)') ? 'with_photo' : 'without_photo'
 
   useEffect(() => {
