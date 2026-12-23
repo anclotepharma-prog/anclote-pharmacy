@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 const faqs = [
   {
     question: 'How much does LiveScan fingerprinting cost?',
-    answer: 'LiveScan fingerprinting is $95 without a photo and $120 with photos.',
+    answer:
+      'LiveScan fingerprinting is $95 without a photo and $120 with photos in store and in Tampa. Tarpon Springs online booking is $98 without a photo and $124 with photos.',
   },
   {
     question: 'Do I need an appointment?',
@@ -131,7 +132,9 @@ export default function LiveScanPage() {
                 </div>
                 <h2 className="compact-title">Cost and Processing Time</h2>
                 <p className="body-copy">
-                  LiveScan fingerprinting is $95 without a photo and $120 with photos. Most
+                  LiveScan fingerprinting is $95 without a photo and $120 with photos in store
+                  and in Tampa. Tarpon Springs online booking is $98 without a photo and $124
+                  with photos. Most
                   electronic submissions are sent immediately after your appointment, and results are
                   typically processed by the receiving agency within 24 to 72 hours.
                 </p>
