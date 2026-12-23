@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   BadgeCheck,
   Briefcase,
@@ -370,7 +370,22 @@ export default function SuncoastLiveScanPortal() {
   const [paymentError, setPaymentError] = useState('')
   const [paymentComplete, setPaymentComplete] = useState(false)
   const [paymentTransactionId, setPaymentTransactionId] = useState('')
+  // Set when the customer returns from Stripe Checkout (?payment=success|cancelled).
+  const [stripeReturn, setStripeReturn] = useState<'success' | 'cancelled' | null>(null)
 const priceAmount = selectedOri?.title.includes('(with Photo)') ? PRICE_WITH_PHOTO : PRICE_WITHOUT_PHOTO
+  // Stripe is Tarpon Springs only; Tampa keeps paying through Helcim.
+  const isTarponSprings = bookingDetails.location === 'Tarpon Springs'
+  const stripeProduct = selectedOri?.title.includes('(with Photo)') ? 'with_photo' : 'without_photo'
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const payment = params.get('payment')
+    if (payment === 'success' || payment === 'cancelled') {
+      setStripeReturn(payment)
+      // Drop the query params so a refresh does not replay the banner.
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+  }, [])
 
   const mailtoUrl = useMemo(() => {
     if (!selectedService) return ''
@@ -494,6 +509,48 @@ const priceAmount = selectedOri?.title.includes('(with Photo)') ? PRICE_WITH_PHO
     }
   }
 
+  // Tarpon Springs only: create a Stripe Checkout session server-side (the
+  // route re-checks the location) and redirect to Stripe's hosted payment
+  // page. Booking details travel in the session metadata so the pharmacy is
+  // notified via webhook, without depending on the mailto step.
+  const openStripeCheckout = async () => {
+    if (isProcessingPayment || paymentComplete || !selectedService) return
+
+    setPaymentError('')
+    setIsProcessingPayment(true)
+
+    try {
+      const response = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          location: bookingDetails.location,
+          product: stripeProduct,
+          email: bookingDetails.email,
+          name: `${bookingDetails.firstName} ${bookingDetails.lastName}`.trim(),
+          phone: bookingDetails.phone,
+          serviceCategory: selectedService.title,
+          oriCode: selectedOri?.code || '',
+          oriTitle: selectedOri?.title || selectedService.description,
+          preferredDate: bookingDetails.preferredDate,
+          preferredTime: bookingDetails.preferredTime,
+          notes: bookingDetails.notes,
+        }),
+      })
+
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok || !data?.url) {
+        throw new Error(data?.error || 'Unable to start Stripe checkout. Please try again.')
+      }
+
+      window.location.href = data.url
+    } catch (error) {
+      setPaymentError(String(error instanceof Error ? error.message : error))
+      setIsProcessingPayment(false)
+    }
+  }
+
   const bookingSteps = ['Date', 'Time', 'Details', 'Payment', 'Request']
   const dateOptions = generateCalendarDays(bookingDetails.location)
   const selectedDateLabel = bookingDetails.preferredDate
@@ -516,6 +573,25 @@ const priceAmount = selectedOri?.title.includes('(with Photo)') ? PRICE_WITH_PHO
       <div className="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(255,255,255,.18)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.18)_1px,transparent_1px)] [background-size:48px_48px]" />
 
       <div className="container relative z-10 mx-auto px-4 py-20 md:py-24">
+        {stripeReturn === 'success' ? (
+          <div className="mb-10 rounded-2xl border border-emerald-300/40 bg-emerald-500/15 p-5 text-emerald-50" role="status">
+            <p className="font-semibold">Payment received — thank you.</p>
+            <p className="mt-1 text-sm leading-6 text-emerald-100">
+              Your Tarpon Springs fingerprinting payment is complete. The pharmacy team will
+              confirm your appointment. If you need a refund or a change, contact the pharmacy
+              at 727-944-5800.
+            </p>
+          </div>
+        ) : null}
+        {stripeReturn === 'cancelled' ? (
+          <div className="mb-10 rounded-2xl border border-amber-300/40 bg-amber-500/15 p-5 text-amber-50" role="status">
+            <p className="font-semibold">Payment cancelled — no charge was made.</p>
+            <p className="mt-1 text-sm leading-6 text-amber-100">
+              You can start the booking again below whenever you are ready, or call the pharmacy
+              at 727-944-5800.
+            </p>
+          </div>
+        ) : null}
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.72fr)] lg:items-center">
           <div>
             <div className="mb-6 inline-flex border-l-2 border-primary-300 pl-3 text-sm font-semibold uppercase tracking-[0.14em] text-primary-100">
@@ -994,8 +1070,16 @@ const priceAmount = selectedOri?.title.includes('(with Photo)') ? PRICE_WITH_PHO
                     <div>
                       <h4 className="text-2xl font-semibold text-slate-950">Payment</h4>
                       <p className="mt-2 leading-7 text-slate-600">
-                        Complete payment through Helcim before sending the appointment request.
+                        {isTarponSprings
+                          ? 'Pay in full securely through Stripe, then come in for your appointment. The pharmacy will confirm your booking after payment.'
+                          : 'Complete payment through Helcim before sending the appointment request.'}
                       </p>
+                      {isTarponSprings ? (
+                        <p className="mt-2 text-sm leading-6 text-slate-500">
+                          Need a refund or a change after paying? Contact the pharmacy at
+                          727-944-5800 and we will take care of it.
+                        </p>
+                      ) : null}
 
                       <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-6">
                         <h5 className="mb-4 text-lg font-semibold text-slate-950">Order summary</h5>
@@ -1025,11 +1109,15 @@ const priceAmount = selectedOri?.title.includes('(with Photo)') ? PRICE_WITH_PHO
                         </button>
                         <button
                           type="button"
-                          onClick={openHelcimPay}
+                          onClick={isTarponSprings ? openStripeCheckout : openHelcimPay}
                           disabled={isProcessingPayment || paymentComplete}
                           className="btn-primary disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
                         >
-                          {isProcessingPayment ? 'Opening Checkout...' : `Pay $${priceAmount.toFixed(2)}`}
+                          {isProcessingPayment
+                            ? isTarponSprings
+                              ? 'Redirecting to Stripe...'
+                              : 'Opening Checkout...'
+                            : `Pay $${priceAmount.toFixed(2)}`}
                         </button>
                         {paymentComplete ? (
                           <button type="button" onClick={() => setBookingStep(5)} className="btn-primary">
