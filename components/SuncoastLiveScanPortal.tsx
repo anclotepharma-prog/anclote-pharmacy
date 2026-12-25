@@ -286,12 +286,11 @@ const emptyBookingDetails: BookingDetails = {
   notes: '',
 }
 
-// Online booking prices at both locations, set to cover card processing fees
-// (Tarpon Springs via Stripe, Tampa via Helcim). In-store prices are
-// $95 without a photo / $120 with photos.
-// Tarpon's amount actually charged comes from the Stripe price IDs in env
-// vars; keep these display values in sync with those prices. Helcim's amount
-// is sent from here, so this is the charge.
+// Online booking prices at both locations, set to cover card processing fees.
+// In-store prices are $95 without a photo / $120 with photos.
+// Helcim's amount is sent from here, so this is the charge. When Stripe is
+// re-enabled, its amount comes from the Stripe price IDs in env vars; keep
+// these display values in sync with those prices.
 const ONLINE_PRICE_WITH_PHOTO = 124
 const ONLINE_PRICE_WITHOUT_PHOTO = 98
 
@@ -378,8 +377,11 @@ export default function SuncoastLiveScanPortal() {
   const [paymentTransactionId, setPaymentTransactionId] = useState('')
   // Set when the customer returns from Stripe Checkout (?payment=success|cancelled).
   const [stripeReturn, setStripeReturn] = useState<'success' | 'cancelled' | null>(null)
-  // Stripe is Tarpon Springs only; Tampa keeps paying through Helcim.
-  const isTarponSprings = bookingDetails.location === 'Tarpon Springs'
+  // Stripe paused the account (Dec 2026), so both locations pay through
+  // Helcim for now. Flip STRIPE_ENABLED back to true to restore Tarpon
+  // Springs Stripe Checkout; the Stripe routes stay in place meanwhile.
+  const STRIPE_ENABLED = false
+  const isTarponSprings = STRIPE_ENABLED && bookingDetails.location === 'Tarpon Springs'
   const withPhoto = selectedOri?.title.includes('(with Photo)')
   const priceAmount = withPhoto ? ONLINE_PRICE_WITH_PHOTO : ONLINE_PRICE_WITHOUT_PHOTO
   const stripeProduct = selectedOri?.title.includes('(with Photo)') ? 'with_photo' : 'without_photo'
