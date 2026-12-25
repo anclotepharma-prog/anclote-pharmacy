@@ -31,7 +31,23 @@ function meta(value: unknown): string {
   return String(value ?? '').slice(0, 500)
 }
 
+// Stripe paused payouts (Dec 2026), so both locations pay through Helcim.
+// The booking page no longer offers Stripe, but a customer with an old page
+// open could still call this route — reject server-side too. Flip back to
+// true (with STRIPE_ENABLED in SuncoastLiveScanPortal) once Stripe approves.
+const STRIPE_ENABLED = false
+
 export async function POST(request: Request) {
+  if (!STRIPE_ENABLED) {
+    return NextResponse.json(
+      {
+        error:
+          'Online payment has moved. Please refresh the page and pay through the updated checkout, or call the pharmacy at 727-944-5800.',
+      },
+      { status: 503 },
+    )
+  }
+
   try {
     const body = await request.json().catch(() => ({}))
 
