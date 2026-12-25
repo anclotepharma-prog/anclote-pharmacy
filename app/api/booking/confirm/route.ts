@@ -78,7 +78,11 @@ export async function POST(request: Request) {
   const amountLabel = `$${amount.toFixed(2)}`
   const isTampa = /tampa/i.test(location)
   const locationBlock = isTampa
-    ? ['Suncoast LiveScan — North Tampa location', '727-944-5800']
+    ? [
+        'Suncoast LiveScan — North Tampa',
+        '2901 W Busch Blvd Unit 206, Tampa, FL 33618',
+        '813-618-5227',
+      ]
     : [
         'Anclote Pharmacy',
         '1933 N Pinellas Ave, Tarpon Springs, FL 34689',
