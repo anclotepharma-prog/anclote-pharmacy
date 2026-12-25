@@ -124,9 +124,10 @@ export async function POST(request: Request) {
       from,
       to: smtpUser,
       replyTo: email,
-      subject: `New paid fingerprinting booking — ${name || email} — ${amountLabel}`,
+      subject: `New paid fingerprinting booking + invoice copy — ${name || email} — ${amountLabel}`,
       text: [
-        'A customer just paid online for fingerprinting. Confirmation email was sent to the customer automatically.',
+        'A customer just paid online for fingerprinting. Confirmation + paid invoice email was sent to the customer automatically; this is your copy with the full booking details.',
+        'Balance due: $0.00 (paid in full online)',
         '',
         details,
         `Email: ${email}`,
