@@ -374,6 +374,7 @@ export default function SuncoastLiveScanPortal() {
   const [isProcessingPayment, setIsProcessingPayment] = useState(false)
   const [paymentError, setPaymentError] = useState('')
   const [paymentComplete, setPaymentComplete] = useState(false)
+  const [confirmationEmailed, setConfirmationEmailed] = useState(false)
   const [paymentTransactionId, setPaymentTransactionId] = useState('')
   // Set when the customer returns from Stripe Checkout (?payment=success|cancelled).
   const [stripeReturn, setStripeReturn] = useState<'success' | 'cancelled' | null>(null)
@@ -487,6 +488,37 @@ export default function SuncoastLiveScanPortal() {
             setPaymentTransactionId(transactionId)
             setPaymentComplete(true)
             setBookingStep(5)
+
+            // Fire-and-forget: server verifies the Helcim payment, then
+            // emails the customer a confirmation + paid invoice and the
+            // pharmacy the booking details. If email is not configured or
+            // fails, step 5 keeps the manual send-request fallback.
+            fetch('/api/booking/confirm', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                transactionId,
+                email: bookingDetails.email,
+                name: `${bookingDetails.firstName} ${bookingDetails.lastName}`.trim(),
+                phone: bookingDetails.phone,
+                location: bookingDetails.location,
+                service: selectedOri?.title || selectedService?.description || '',
+                oriCode: selectedOri?.code || '',
+                preferredDate: bookingDetails.preferredDate
+                  ? new Date(`${bookingDetails.preferredDate}T12:00:00`).toLocaleDateString(
+                      'en-US',
+                      { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' },
+                    )
+                  : '',
+                preferredTime: bookingDetails.preferredTime,
+                notes: bookingDetails.notes,
+              }),
+            })
+              .then((res) => res.json())
+              .then((data) => {
+                if (data?.emailed) setConfirmationEmailed(true)
+              })
+              .catch(() => {})
 
             window.clearTimeout(timeoutId)
             window.removeEventListener('message', handlePaymentMessage)
@@ -1142,10 +1174,13 @@ export default function SuncoastLiveScanPortal() {
                       <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary-50 text-primary-700">
                         <CheckCircle className="h-8 w-8" />
                       </div>
-                      <h4 className="text-2xl font-semibold text-slate-950">Ready to send your request</h4>
+                      <h4 className="text-2xl font-semibold text-slate-950">
+                        {confirmationEmailed ? 'Booking confirmed' : 'Ready to send your request'}
+                      </h4>
                       <p className="mx-auto mt-2 max-w-xl leading-7 text-slate-600">
-                        Review the details below. This sends a prepared booking request to Anclote
-                        Pharmacy so the team can confirm availability and next steps.
+                        {confirmationEmailed
+                          ? 'Payment received. We emailed your booking confirmation and paid invoice — please bring a photo ID and your ORI or agency paperwork.'
+                          : 'Review the details below. This sends a prepared booking request to Anclote Pharmacy so the team can confirm availability and next steps.'}
                       </p>
 
                       <div className="mx-auto mt-8 max-w-2xl rounded-2xl border-2 border-primary-200 bg-primary-50 p-6 text-left">
@@ -1170,10 +1205,12 @@ export default function SuncoastLiveScanPortal() {
                         <button type="button" onClick={() => setBookingStep(4)} className="btn-secondary">
                           Back to Payment
                         </button>
-                        <button type="button" onClick={handleBookingSubmit} className="btn-primary gap-2">
-                          <Mail className="h-5 w-5" />
-                          Send Booking Request
-                        </button>
+                        {confirmationEmailed ? null : (
+                          <button type="button" onClick={handleBookingSubmit} className="btn-primary gap-2">
+                            <Mail className="h-5 w-5" />
+                            Send Booking Request
+                          </button>
+                        )}
                         <a href="tel:727-944-5800" className="btn-secondary gap-2">
                           <Phone className="h-5 w-5" />
                           Call Instead
