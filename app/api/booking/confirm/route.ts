@@ -76,6 +76,14 @@ export async function POST(request: Request) {
   }
 
   const amountLabel = `$${amount.toFixed(2)}`
+  const isTampa = /tampa/i.test(location)
+  const locationBlock = isTampa
+    ? ['Suncoast LiveScan — North Tampa location', '727-944-5800']
+    : [
+        'Anclote Pharmacy',
+        '1933 N Pinellas Ave, Tarpon Springs, FL 34689',
+        '727-944-5800',
+      ]
   const slot = [preferredDate, preferredTime].filter(Boolean).join(' at ')
   const details = [
     `Name: ${name || '—'}`,
@@ -112,9 +120,7 @@ export async function POST(request: Request) {
         '',
         'Please bring a valid government-issued photo ID and your ORI number or agency paperwork.',
         '',
-        'Anclote Pharmacy',
-        '1933 N Pinellas Ave, Tarpon Springs, FL 34689',
-        '727-944-5800',
+        ...locationBlock,
         '',
         'Need to reschedule or have a question? Just reply to this email or call us.',
       ].join('\n'),

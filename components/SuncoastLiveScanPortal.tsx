@@ -433,6 +433,42 @@ export default function SuncoastLiveScanPortal() {
     closeModal()
   }
 
+  // Opens a clean paid-invoice page the customer can print or save as PDF.
+  // The email confirmation still goes out separately; this is the on-site copy.
+  const printInvoice = () => {
+    const isTampa = bookingDetails.location === 'Tampa'
+    const locationLines = isTampa
+      ? 'Suncoast LiveScan — North Tampa location<br/>727-944-5800'
+      : 'Anclote Pharmacy<br/>1933 N Pinellas Ave, Tarpon Springs, FL 34689<br/>727-944-5800'
+    const esc = (value: string) =>
+      value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    const rows: Array<[string, string]> = [
+      ['Customer', `${bookingDetails.firstName} ${bookingDetails.lastName}`.trim()],
+      ['Service', selectedOri?.title || selectedService?.description || 'LiveScan fingerprinting'],
+      ['ORI', selectedOri?.code || 'Confirm with pharmacy'],
+      ['Location', bookingDetails.location],
+      ['Preferred appointment', `${selectedDateLabel} at ${bookingDetails.preferredTime}`],
+      ['Amount paid', `$${priceAmount.toFixed(2)} USD`],
+      ['Balance due', '$0.00'],
+      ['Transaction ID', paymentTransactionId || '—'],
+    ]
+    const win = window.open('', '_blank')
+    if (!win) return
+    win.document.write(`<!doctype html><html><head><title>Paid Invoice — Anclote Pharmacy</title>
+<style>body{font-family:Arial,sans-serif;margin:40px;color:#0f172a}h1{font-size:22px;margin:0 0 4px}
+.sub{color:#475569;margin-bottom:24px}table{border-collapse:collapse;width:100%;max-width:560px}
+td{border:1px solid #e2e8f0;padding:10px 12px;font-size:14px}td:first-child{font-weight:600;background:#f8fafc;width:200px}
+.paid{display:inline-block;background:#dcfce7;color:#166534;font-weight:700;padding:4px 12px;border-radius:999px;margin:12px 0}
+.foot{margin-top:24px;color:#475569;font-size:13px;line-height:1.6}</style></head><body>
+<h1>Paid Invoice — Fingerprinting</h1><div class="sub">${locationLines}</div>
+<div class="paid">PAID IN FULL</div>
+<table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+<p class="foot">Please bring a valid government-issued photo ID and your ORI number or agency paperwork.
+Questions? Call 727-944-5800 or email anclotepharma@gmail.com.</p>
+<script>window.onload=()=>window.print()</script></body></html>`)
+    win.document.close()
+  }
+
   const openHelcimPay = async () => {
     if (isProcessingPayment || paymentComplete) return
 
@@ -1204,6 +1240,9 @@ export default function SuncoastLiveScanPortal() {
                       <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
                         <button type="button" onClick={() => setBookingStep(4)} className="btn-secondary">
                           Back to Payment
+                        </button>
+                        <button type="button" onClick={printInvoice} className="btn-primary gap-2">
+                          Print / Save Invoice
                         </button>
                         {confirmationEmailed ? null : (
                           <button type="button" onClick={handleBookingSubmit} className="btn-primary gap-2">
